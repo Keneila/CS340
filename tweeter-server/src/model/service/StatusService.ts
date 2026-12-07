@@ -3,6 +3,7 @@ import { StatusDto } from "tweeter-shared";
 import { DAOFactory } from "../dao/DAOFactory";
 import { FeedDAO } from "../dao/FeedDAO";
 import { FollowDAO } from "../dao/FollowDAO";
+import { QueueDAO } from "../dao/QueueDAO";
 import { StoryDAO } from "../dao/StoryDAO";
 import { AuthorizationService } from "./AuthorizationService";
 import { Service } from "./Service";
@@ -14,6 +15,7 @@ export class StatusService extends Service {
   private readonly storyDAO: StoryDAO;
   private readonly feedDAO: FeedDAO;
   private readonly followDAO: FollowDAO;
+  private readonly postStatusQueueDAO: QueueDAO;
   private readonly authorizationService: AuthorizationService;
 
   public constructor(daoFactory: DAOFactory) {
@@ -21,6 +23,7 @@ export class StatusService extends Service {
     this.storyDAO = daoFactory.getStoryDAO();
     this.feedDAO = daoFactory.getFeedDAO();
     this.followDAO = daoFactory.getFollowDAO();
+    this.postStatusQueueDAO = daoFactory.getPostStatusQueueDAO();
     this.authorizationService = new AuthorizationService(daoFactory);
   }
 
@@ -56,6 +59,14 @@ export class StatusService extends Service {
     }
 
     await this.storyDAO.putStatus(newStatus);
+
+    // Queue the status so the PostUpdateFeedMessages Lambda can update
+    // followers' feeds asynchronously.
+    await this.postStatusQueueDAO.sendMessage(JSON.stringify(newStatus));
+
+    // TEMPORARY: still writes followers' feeds directly, so feeds keep working
+    // until the PostUpdateFeedMessages and UpdateFeeds Lambdas exist. Remove
+    // this call (and addToFollowerFeeds) once they do.
     await this.addToFollowerFeeds(newStatus);
   }
 

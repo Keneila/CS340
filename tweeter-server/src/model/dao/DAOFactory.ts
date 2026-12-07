@@ -3,6 +3,7 @@ import { AuthTokenDAO } from "./AuthTokenDAO";
 import { FeedDAO } from "./FeedDAO";
 import { FollowDAO } from "./FollowDAO";
 import { ImageDAO } from "./ImageDAO";
+import { QueueDAO } from "./QueueDAO";
 import { StoryDAO } from "./StoryDAO";
 import { UserDAO } from "./UserDAO";
 
@@ -15,4 +16,7 @@ export interface DAOFactory {
   getStoryDAO(): StoryDAO;
   getFeedDAO(): FeedDAO;
   getImageDAO(): ImageDAO;
+  // The queue PostStatus sends each new status to, so followers' feeds can
+  // be updated asynchronously.
+  getPostStatusQueueDAO(): QueueDAO;
 }

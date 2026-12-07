@@ -13,6 +13,10 @@ Globals:
       - !Ref tweeterLayer
     Timeout: 30
     MemorySize: 128
+    Environment:
+      Variables:
+        # !Ref on an SQS queue gives its URL.
+        POST_STATUS_QUEUE_URL: !Ref postStatusQueue
 
 #
 # Reusable blocks of configuration. These are referenced throughout the template to avoid duplication.
@@ -370,13 +374,20 @@ Resources:
           #
 
   #
-  # SQS Queues  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queues
   #
 
-  #   MyQueue:
-  #     Type: AWS::SQS::Queue
-  #     Properties:
-  #       QueueName: MyQueue
+  ##### >>> NEW: postStatusQueue >>>
+  # PostStatus sends each new status here. The PostUpdateFeedMessages Lambda
+  # (not built yet) will read it and queue the follower feed updates.
+  postStatusQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: PostStatusQueue
+      # Slightly longer than the 30-second Lambda timeout, as the M4B tips
+      # recommend, so a message isn't redelivered while still being handled.
+      VisibilityTimeout: 35
+  ##### <<< END NEW: postStatusQueue <<<
 
   #
   # Lambda Layer (reused by all Lambda functions)

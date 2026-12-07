@@ -369,3 +369,9 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Add the @aws-sdk/client-sqs npm dependency to tweeter-server for milestone 4b's asynchronous feed updates through SQS.
 - Review: Minor thing.
+
+## 2026-12-07: tweeter-server/src/model/dao/QueueDAO.ts (new file), tweeter-server/src/model/dao/sqs/SqsQueueDAO.ts (new file), tweeter-server/src/model/dao/DAOFactory.ts, tweeter-server/src/model/dao/dynamodb/DynamoDAOFactory.ts, tweeter-server/src/model/service/StatusService.ts, tweeter-server/template.yaml
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Add the milestone 4b Post Status Queue: a QueueDAO interface with an SQS implementation, a DAOFactory method for the Post Status Queue, an SQS queue and POST_STATUS_QUEUE_URL environment variable in template.yaml, and StatusService.postStatus now sends each new status to the queue. The old direct follower-feed writes are kept temporarily until the PostUpdateFeedMessages and UpdateFeeds Lambdas exist.
+- Review: All the changes make sense.
