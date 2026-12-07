@@ -398,10 +398,16 @@
 
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Write the milestone 4b bulk seeding script: 10,000 generated users (@seeduser00001 to @seeduser10000) who all follow a new @popular user, giving it exactly 10,000 followers, with correct follow counts. Writes go through the existing DAOs, a few at a time with retries on throttling, and the script is safe to rerun.
-- Review: TODO
+- Review: Looks fine.
 
 ## 2026-12-07: tweeter-web/test/presenter/PostStatusIntegration.test.ts (new file)
 
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Write the milestone 4b integration test: log in as @allen, post a status through the real PostStatusPresenter with a mocked view, verify the view shows "Status posted!", then load @allen's story from the server and check the new status is the newest with the right text, author, and timestamp.
-- Review: TODO
+- Review: Looks reasonable.
+
+## 2026-12-07: tweeter-web/test/model/net/ServerFacade.test.ts, tweeter-web/test/model/service/StatusService.test.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Comment out the old milestone 3 tests (ServerFacade and client StatusService integration tests) for milestone 4b. Every original line is kept as a comment, and each file gets one skipped placeholder test (plus an empty export) so Jest and isolatedModules still accept the file.
+- Review: Nothing unexpected.
