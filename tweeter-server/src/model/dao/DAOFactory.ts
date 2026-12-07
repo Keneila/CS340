@@ -19,4 +19,7 @@ export interface DAOFactory {
   // The queue PostStatus sends each new status to, so followers' feeds can
   // be updated asynchronously.
   getPostStatusQueueDAO(): QueueDAO;
+  // The queue of feed-update jobs (a status plus a page of followers) for
+  // the UpdateFeeds Lambda.
+  getUpdateFeedQueueDAO(): QueueDAO;
 }

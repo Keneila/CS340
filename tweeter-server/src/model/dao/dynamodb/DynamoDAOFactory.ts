@@ -16,8 +16,8 @@ import { DynamoStoryDAO } from "./DynamoStoryDAO";
 import { DynamoUserDAO } from "./DynamoUserDAO";
 
 // Creates the DynamoDB DAOs, plus the S3 DAO for profile images and the SQS
-// DAO for the Post Status Queue. Each DAO is created once and reused, since
-// the DAOs hold no per-request state.
+// DAOs for the Post Status and Update Feed Queues. Each DAO is created once
+// and reused, since the DAOs hold no per-request state.
 export class DynamoDAOFactory implements DAOFactory {
   private readonly userDAO: UserDAO = new DynamoUserDAO();
   private readonly authTokenDAO: AuthTokenDAO = new DynamoAuthTokenDAO();
@@ -27,9 +27,12 @@ export class DynamoDAOFactory implements DAOFactory {
   private readonly storyDAO: StoryDAO = new DynamoStoryDAO(this.userDAO);
   private readonly feedDAO: FeedDAO = new DynamoFeedDAO(this.userDAO);
   private readonly imageDAO: ImageDAO = new S3ImageDAO();
-  // template.yaml sets POST_STATUS_QUEUE_URL for every Lambda.
+  // template.yaml sets both queue URLs for every Lambda.
   private readonly postStatusQueueDAO: QueueDAO = new SqsQueueDAO(
     process.env.POST_STATUS_QUEUE_URL,
+  );
+  private readonly updateFeedQueueDAO: QueueDAO = new SqsQueueDAO(
+    process.env.UPDATE_FEED_QUEUE_URL,
   );
 
   public getUserDAO(): UserDAO {
@@ -58,5 +61,9 @@ export class DynamoDAOFactory implements DAOFactory {
 
   public getPostStatusQueueDAO(): QueueDAO {
     return this.postStatusQueueDAO;
+  }
+
+  public getUpdateFeedQueueDAO(): QueueDAO {
+    return this.updateFeedQueueDAO;
   }
 }

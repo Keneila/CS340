@@ -17,6 +17,7 @@ Globals:
       Variables:
         # !Ref on an SQS queue gives its URL.
         POST_STATUS_QUEUE_URL: !Ref postStatusQueue
+        UPDATE_FEED_QUEUE_URL: !Ref updateFeedQueue
 
 #
 # Reusable blocks of configuration. These are referenced throughout the template to avoid duplication.
@@ -379,7 +380,7 @@ Resources:
 
   ##### >>> NEW: postStatusQueue >>>
   # PostStatus sends each new status here. The PostUpdateFeedMessages Lambda
-  # (not built yet) will read it and queue the follower feed updates.
+  # reads it and queues the follower feed updates.
   postStatusQueue:
     Type: AWS::SQS::Queue
     Properties:
@@ -388,6 +389,19 @@ Resources:
       # recommend, so a message isn't redelivered while still being handled.
       VisibilityTimeout: 35
   ##### <<< END NEW: postStatusQueue <<<
+
+  ##### >>> NEW: updateFeedQueue >>>
+  # PostUpdateFeedMessages sends one message here per 100 followers of a
+  # status's author. The UpdateFeeds Lambda (not built yet) will read it and
+  # write those followers' feeds.
+  updateFeedQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: UpdateFeedQueue
+      # Slightly longer than the UpdateFeeds Lambda's planned 5-second
+      # timeout, as the M4B tips recommend.
+      VisibilityTimeout: 10
+  ##### <<< END NEW: updateFeedQueue <<<
 
   #
   # Lambda Layer (reused by all Lambda functions)
@@ -638,21 +652,31 @@ Resources:
   #
 
   #
-  # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queue Lambda Functions
   #
 
-  #   MyQueueFunction:
-  #     Type: AWS::Serverless::Function
-  #     Properties:
-  #       FunctionName: MyQueueFunction
-  #       Handler: <PATH TO LAMBDA HANDLER>
-  #       Policies: *commonPolicies
-  #       Events:
-  #         SQSTrigger:
-  #           Type: SQS
-  #           Properties:
-  #             Queue: !GetAtt MyQueue.Arn
-  #             Enabled: true
+  ##### >>> NEW: postUpdateFeedMessagesLambda function >>>
+  # Reads new statuses from the Post Status Queue and sends one message per
+  # 100 followers to the Update Feed Queue.
+  postUpdateFeedMessagesLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: postUpdateFeedMessagesLambda
+      Handler: lambda/status/PostUpdateFeedMessagesLambda.handler
+      Policies: *commonPolicies
+      # 30 seconds, as the M4B tips suggest. Must stay below the Post Status
+      # Queue's 35-second visibility timeout.
+      Timeout: 30
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt postStatusQueue.Arn
+            # One status per invocation: a 10K-follower author's status alone
+            # takes several seconds, so ten at once could hit the timeout.
+            BatchSize: 1
+            Enabled: true
+  ##### <<< END NEW: postUpdateFeedMessagesLambda function <<<
 
   #
   # DynamoDB Tables

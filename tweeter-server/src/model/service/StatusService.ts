@@ -11,11 +11,23 @@ import { Service } from "./Service";
 // How many followers to load per page while adding a new status to feeds.
 const FOLLOWER_PAGE_SIZE = 25;
 
+// How many followers each Update Feed Queue message holds. The M4B tips
+// recommend 100: four batch writes of 25 per message.
+const FOLLOWERS_PER_UPDATE_FEED_MESSAGE = 100;
+
+// The body of each Update Feed Queue message: a status, and the followers
+// whose feeds it should be added to.
+export interface UpdateFeedMessage {
+  status: StatusDto;
+  followerAliases: string[];
+}
+
 export class StatusService extends Service {
   private readonly storyDAO: StoryDAO;
   private readonly feedDAO: FeedDAO;
   private readonly followDAO: FollowDAO;
   private readonly postStatusQueueDAO: QueueDAO;
+  private readonly updateFeedQueueDAO: QueueDAO;
   private readonly authorizationService: AuthorizationService;
 
   public constructor(daoFactory: DAOFactory) {
@@ -24,6 +36,7 @@ export class StatusService extends Service {
     this.feedDAO = daoFactory.getFeedDAO();
     this.followDAO = daoFactory.getFollowDAO();
     this.postStatusQueueDAO = daoFactory.getPostStatusQueueDAO();
+    this.updateFeedQueueDAO = daoFactory.getUpdateFeedQueueDAO();
     this.authorizationService = new AuthorizationService(daoFactory);
   }
 
@@ -68,6 +81,33 @@ export class StatusService extends Service {
     // until the PostUpdateFeedMessages and UpdateFeeds Lambdas exist. Remove
     // this call (and addToFollowerFeeds) once they do.
     await this.addToFollowerFeeds(newStatus);
+  }
+
+  // Called by the PostUpdateFeedMessages Lambda for each status taken off the
+  // Post Status Queue. Pages through the author's followers and sends one
+  // Update Feed Queue message per page, so the UpdateFeeds Lambda can write
+  // each page of followers' feeds separately.
+  public async queueFeedUpdates(status: StatusDto): Promise<void> {
+    let lastFollowerAlias: string | null = null;
+    let hasMore = true;
+
+    while (hasMore) {
+      const [followerAliases, morePages]: [string[], boolean] =
+        await this.followDAO.getPageOfFollowerAliases(
+          status.user.alias,
+          FOLLOWERS_PER_UPDATE_FEED_MESSAGE,
+          lastFollowerAlias,
+        );
+
+      if (followerAliases.length > 0) {
+        const message: UpdateFeedMessage = { status, followerAliases };
+        await this.updateFeedQueueDAO.sendMessage(JSON.stringify(message));
+        lastFollowerAlias = followerAliases[followerAliases.length - 1];
+      }
+
+      // Also stop on an empty page so a bad hasMore flag can't loop forever.
+      hasMore = morePages && followerAliases.length > 0;
+    }
   }
 
   // Adds the status to the feed of every follower of its author, loading the

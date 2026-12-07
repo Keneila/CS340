@@ -375,3 +375,9 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Add the milestone 4b Post Status Queue: a QueueDAO interface with an SQS implementation, a DAOFactory method for the Post Status Queue, an SQS queue and POST_STATUS_QUEUE_URL environment variable in template.yaml, and StatusService.postStatus now sends each new status to the queue. The old direct follower-feed writes are kept temporarily until the PostUpdateFeedMessages and UpdateFeeds Lambdas exist.
 - Review: All the changes make sense.
+
+## 2026-12-07: tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts (new file), tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/model/dao/DAOFactory.ts, tweeter-server/src/model/dao/dynamodb/DynamoDAOFactory.ts, tweeter-server/template.yaml
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Build the milestone 4b PostUpdateFeedMessages Lambda: triggered by the Post Status Queue, it pages through the posting user's followers 100 at a time and sends one message per page to a new Update Feed Queue (added to template.yaml, the DAO factory, and a StatusService.queueFeedUpdates method).
+- Review: Looks ok.
