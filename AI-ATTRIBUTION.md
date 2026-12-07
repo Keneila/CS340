@@ -363,3 +363,9 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Remove the duplicated batch chunk-and-retry loop from DynamoUserDAO.getUsers and DynamoFeedDAO.putFeedItems by adding a shared generic sendInChunksWithRetry to DynamoClient; each DAO now only supplies how to send one batch and what came back unprocessed.
 - Review: Looks great!
+
+## 2026-12-07: tweeter-server/package.json, tweeter-server/package-lock.json
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Add the @aws-sdk/client-sqs npm dependency to tweeter-server for milestone 4b's asynchronous feed updates through SQS.
+- Review: Minor thing.
