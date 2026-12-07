@@ -2,12 +2,7 @@
 import { StatusDto } from "tweeter-shared";
 import { StatusService } from "../../model/service/StatusService";
 import { getDAOFactory } from "../DAOFactoryProvider";
-
-// The parts of the SQS event Lambda passes in that this handler uses.
-// Declared here so the server doesn't need the @types/aws-lambda package.
-interface SqsEvent {
-  Records: { body: string }[];
-}
+import { SqsEvent } from "../SqsEvent";
 
 // Triggered by the Post Status Queue. Each message is one newly posted
 // status (as JSON). For each, pages through the author's followers and sends

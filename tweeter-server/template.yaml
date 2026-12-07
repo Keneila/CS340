@@ -392,14 +392,14 @@ Resources:
 
   ##### >>> NEW: updateFeedQueue >>>
   # PostUpdateFeedMessages sends one message here per 100 followers of a
-  # status's author. The UpdateFeeds Lambda (not built yet) will read it and
-  # write those followers' feeds.
+  # status's author. The UpdateFeeds Lambda reads it and writes those
+  # followers' feeds.
   updateFeedQueue:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: UpdateFeedQueue
-      # Slightly longer than the UpdateFeeds Lambda's planned 5-second
-      # timeout, as the M4B tips recommend.
+      # Slightly longer than the UpdateFeeds Lambda's 5-second timeout, as
+      # the M4B tips recommend.
       VisibilityTimeout: 10
   ##### <<< END NEW: updateFeedQueue <<<
 
@@ -677,6 +677,32 @@ Resources:
             BatchSize: 1
             Enabled: true
   ##### <<< END NEW: postUpdateFeedMessagesLambda function <<<
+
+  ##### >>> NEW: updateFeedsLambda function >>>
+  # Reads feed-update jobs (a status plus 100 followers) from the Update Feed
+  # Queue and writes those followers' feeds.
+  updateFeedsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: updateFeedsLambda
+      Handler: lambda/status/UpdateFeedsLambda.handler
+      Policies: *commonPolicies
+      # 5 seconds, as the M4B tips suggest (3 wasn't always enough). Must
+      # stay below the Update Feed Queue's 10-second visibility timeout.
+      Timeout: 5
+      # Only one instance at a time, and each message takes at least 1
+      # second, so feed writes stay within the feed table's 100 WCU.
+      ReservedConcurrentExecutions: 1
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt updateFeedQueue.Arn
+            # One message per invocation, so the 1-second pacing per message
+            # always fits in the 5-second timeout.
+            BatchSize: 1
+            Enabled: true
+  ##### <<< END NEW: updateFeedsLambda function <<<
 
   #
   # DynamoDB Tables

@@ -381,3 +381,15 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Build the milestone 4b PostUpdateFeedMessages Lambda: triggered by the Post Status Queue, it pages through the posting user's followers 100 at a time and sends one message per page to a new Update Feed Queue (added to template.yaml, the DAO factory, and a StatusService.queueFeedUpdates method).
 - Review: Looks ok.
+
+## 2026-12-07: tweeter-server/src/lambda/status/UpdateFeedsLambda.ts (new file), tweeter-server/src/lambda/SqsEvent.ts (new file), tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts, tweeter-server/src/model/service/StatusService.ts, tweeter-server/template.yaml
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Build the milestone 4b UpdateFeeds Lambda: triggered by the Update Feed Queue, it writes each message's status into its 100 followers' feeds (via a new StatusService.updateFeeds method), taking at least 1 second per message, with reserved concurrency 1 and a 5-second timeout in template.yaml. Also moved the shared SQS event type into its own file.
+- Review: TODO
+
+## 2026-12-07: tweeter-server/src/model/service/StatusService.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Remove the temporary direct follower-feed writes from StatusService.postStatus (the addToFollowerFeeds method and its page-size constant), so posting only saves the story and queues the status; feeds are now updated only by the PostUpdateFeedMessages and UpdateFeeds Lambdas.
+- Review: TODO
