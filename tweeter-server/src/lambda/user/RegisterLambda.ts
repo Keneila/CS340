@@ -2,26 +2,18 @@
 import { LoginResponse, RegisterRequest } from "tweeter-shared";
 import { UserService } from "../../model/service/UserService";
 import { getDAOFactory } from "../DAOFactoryProvider";
-import { withErrorHandling } from "../ErrorHandler";
+import { createHandler } from "../Handler";
 
-const handleRequest = async (
-  request: RegisterRequest,
-): Promise<LoginResponse> => {
-  const userService = new UserService(getDAOFactory());
-  const [user, token] = await userService.register(
-    request.firstName,
-    request.lastName,
-    request.alias,
-    request.password,
-    request.userImageBytes,
-    request.imageFileExtension,
-  );
-  return {
-    success: true,
-    message: null,
-    user: user,
-    token: token,
-  };
-};
-
-export const handler = withErrorHandling(handleRequest);
+export const handler = createHandler<RegisterRequest, LoginResponse>(
+  async (request) => {
+    const [user, token] = await new UserService(getDAOFactory()).register(
+      request.firstName,
+      request.lastName,
+      request.alias,
+      request.password,
+      request.userImageBytes,
+      request.imageFileExtension,
+    );
+    return { user, token };
+  },
+);

@@ -2,17 +2,11 @@
 import { LogoutRequest, TweeterResponse } from "tweeter-shared";
 import { UserService } from "../../model/service/UserService";
 import { getDAOFactory } from "../DAOFactoryProvider";
-import { withErrorHandling } from "../ErrorHandler";
+import { createHandler } from "../Handler";
 
-const handleRequest = async (
-  request: LogoutRequest,
-): Promise<TweeterResponse> => {
-  const userService = new UserService(getDAOFactory());
-  await userService.logout(request.token);
-  return {
-    success: true,
-    message: null,
-  };
-};
-
-export const handler = withErrorHandling(handleRequest);
+export const handler = createHandler<LogoutRequest, TweeterResponse>(
+  async (request) => {
+    await new UserService(getDAOFactory()).logout(request.token);
+    return {};
+  },
+);

@@ -417,3 +417,15 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Stop error messages from revealing internal system details to users (milestone 4a passoff feedback). The server now logs internal errors to CloudWatch and sends only a generic message, passing through only bad-request/unauthorized messages; the client strips the status tag and the "Client communicator POST failed" wrapper, shows friendly messages for unreachable-server and non-JSON errors, and no longer logs request bodies (passwords, tokens); presenters show "Failed to X: message" instead of "because of exception: Error: ...", with the two presenter tests updated to match.
 - Review: Looks ok. I wasn't really sure what the TA was asking for on this, but this reveals less detail in the errors.
+
+## 2026-12-07: tweeter-server/src/lambda/Handler.ts (new file), tweeter-server/src/lambda/PagedItemHandler.ts, tweeter-server/src/lambda/status/PostStatusLambda.ts, tweeter-server/src/lambda/user/FollowLambda.ts, tweeter-server/src/lambda/user/UnfollowLambda.ts, tweeter-server/src/lambda/user/GetFollowerCountLambda.ts, tweeter-server/src/lambda/user/GetFolloweeCountLambda.ts, tweeter-server/src/lambda/user/GetIsFollowerLambda.ts, tweeter-server/src/lambda/user/GetUserLambda.ts, tweeter-server/src/lambda/user/LoginLambda.ts, tweeter-server/src/lambda/user/LogoutLambda.ts, tweeter-server/src/lambda/user/RegisterLambda.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Remove the duplicated handler boilerplate from the API Lambdas with a generic createHandler<REQ, RES> builder that adds success/message and error handling; each Lambda now only supplies the rest of its response (type-checked against its response type), and createPagedItemHandler is built on it.
+- Review: TODO
+
+## 2026-12-07: tweeter-server/src/lambda/SqsHandler.ts (new file), tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts, tweeter-server/src/lambda/status/UpdateFeedsLambda.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Remove the duplicated record loop from the two SQS Lambdas with a generic createSqsHandler<MESSAGE> builder; each Lambda supplies only how to process one message, and UpdateFeeds passes its 1-second-per-message pacing as an option.
+- Review: TODO
