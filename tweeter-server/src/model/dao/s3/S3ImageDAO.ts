@@ -23,24 +23,19 @@ export class S3ImageDAO implements ImageDAO {
   ): Promise<string> {
     const key = IMAGE_FOLDER + fileName;
 
-    try {
-      await s3Client.send(
-        new PutObjectCommand({
-          Bucket: BUCKET,
-          Key: key,
-          Body: Buffer.from(imageStringBase64Encoded, "base64"),
-          ContentType: this.getContentType(fileName),
-          // Public so the browser can load the image straight from its URL.
-          // Needs the bucket's Block Public Access off and ACLs enabled.
-          ACL: ObjectCannedACL.public_read,
-        }),
-      );
-    } catch (error) {
-      // Tagged so API Gateway returns a 500 with this message.
-      throw new Error(
-        `[internal-server-error] s3 put image failed with: ${(error as Error).message}`,
-      );
-    }
+    // S3 errors are left to propagate: the Lambda error handler logs them and
+    // sends the user a generic message.
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+        Body: Buffer.from(imageStringBase64Encoded, "base64"),
+        ContentType: this.getContentType(fileName),
+        // Public so the browser can load the image straight from its URL.
+        // Needs the bucket's Block Public Access off and ACLs enabled.
+        ACL: ObjectCannedACL.public_read,
+      }),
+    );
 
     return `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key}`;
   }

@@ -17,23 +17,16 @@ export class SqsQueueDAO implements QueueDAO {
 
   public async sendMessage(messageBody: string): Promise<void> {
     if (!this.queueUrl) {
-      throw new Error(
-        "[internal-server-error] sqs send message failed: queue URL is not configured",
-      );
+      throw new Error("Cannot send message: queue URL is not configured");
     }
 
-    try {
-      await sqsClient.send(
-        new SendMessageCommand({
-          QueueUrl: this.queueUrl,
-          MessageBody: messageBody,
-        }),
-      );
-    } catch (error) {
-      // Tagged so API Gateway returns a 500 with this message.
-      throw new Error(
-        `[internal-server-error] sqs send message failed with: ${(error as Error).message}`,
-      );
-    }
+    // SQS errors are left to propagate: the Lambda error handler logs them
+    // and sends the user a generic message.
+    await sqsClient.send(
+      new SendMessageCommand({
+        QueueUrl: this.queueUrl,
+        MessageBody: messageBody,
+      }),
+    );
   }
 }

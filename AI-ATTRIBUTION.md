@@ -422,10 +422,22 @@
 
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Remove the duplicated handler boilerplate from the API Lambdas with a generic createHandler<REQ, RES> builder that adds success/message and error handling; each Lambda now only supplies the rest of its response (type-checked against its response type), and createPagedItemHandler is built on it.
-- Review: TODO
+- Review: Looks ok. Each lambda is essentially one line for each.
 
 ## 2026-12-07: tweeter-server/src/lambda/SqsHandler.ts (new file), tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts, tweeter-server/src/lambda/status/UpdateFeedsLambda.ts
 
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Remove the duplicated record loop from the two SQS Lambdas with a generic createSqsHandler<MESSAGE> builder; each Lambda supplies only how to process one message, and UpdateFeeds passes its 1-second-per-message pacing as an option.
-- Review: TODO
+- Review: Looks fine.
+
+## 2026-12-07: tweeter-server/src/model/dao/dynamodb/DynamoStatusDAO.ts (new file), tweeter-server/src/model/dao/dynamodb/DynamoStoryDAO.ts, tweeter-server/src/model/dao/dynamodb/DynamoFeedDAO.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Remove the duplication between the story and feed DAOs with a shared abstract DynamoStatusDAO base class holding the status attribute names, the status-to-item fields, and paging newest-first with one batch author lookup per page; the story and feed DAOs now supply only their table and keys.
+- Review: Looks decent. Maybe could have done it cleaner, but I don't think there's anything wrong with it.
+
+## 2026-12-07: tweeter-server/src/model/dao/s3/S3ImageDAO.ts, tweeter-server/src/model/dao/sqs/SqsQueueDAO.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Remove the duplicated try/catch wrappers that re-threw S3 and SQS errors with an "[internal-server-error]" API Gateway tag; errors now propagate to the Lambda error handler, which logs them and sends a generic message, so the storage layer no longer knows about API Gateway.
+- Review: Its fine.
