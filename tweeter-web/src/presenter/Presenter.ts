@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 export interface View {
   displayErrorMessage: (message: string) => void;
 }
@@ -25,8 +26,10 @@ export abstract class Presenter<V extends View> {
       const theToast = await operation("");
       userToast = theToast[0];
     } catch (error) {
+      // Only the message: "Error:" and similar prefixes mean nothing to users.
+      const message = error instanceof Error ? error.message : String(error);
       this.view.displayErrorMessage(
-        `Failed to ${operationDescription} because of exception: ${error}`,
+        `Failed to ${operationDescription}: ${message}`,
       );
     } finally {
       if (finallyOperation) {

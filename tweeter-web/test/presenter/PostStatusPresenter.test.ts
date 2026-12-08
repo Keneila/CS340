@@ -81,7 +81,7 @@ describe("PostStatusPresenter", () => {
     await postStatusPresenter.submitPostCode(authToken, u);
     verify(
       mockPostStatusView.displayErrorMessage(
-        "Failed to post the status because of exception: Error: an Error occurred",
+        "Failed to post the status: an Error occurred",
       ),
     ).once();
 

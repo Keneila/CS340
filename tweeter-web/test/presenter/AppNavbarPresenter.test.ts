@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import {
   verify,
   anything,
@@ -65,7 +66,7 @@ describe("AppNavbarPresenter", () => {
     await logoutPresenter.logOut(authToken);
     verify(
       mockLogoutPresenterView.displayErrorMessage(
-        "Failed to log user out because of exception: Error: an Error occurred",
+        "Failed to log user out: an Error occurred",
       ),
     ).once();
 

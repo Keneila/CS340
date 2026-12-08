@@ -411,3 +411,9 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Comment out the old milestone 3 tests (ServerFacade and client StatusService integration tests) for milestone 4b. Every original line is kept as a comment, and each file gets one skipped placeholder test (plus an empty export) so Jest and isolatedModules still accept the file.
 - Review: Nothing unexpected.
+
+## 2026-12-07: tweeter-server/src/lambda/ErrorHandler.ts, tweeter-web/src/model/net/ClientCommunicator.ts, tweeter-web/src/presenter/Presenter.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, tweeter-web/test/presenter/AppNavbarPresenter.test.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Stop error messages from revealing internal system details to users (milestone 4a passoff feedback). The server now logs internal errors to CloudWatch and sends only a generic message, passing through only bad-request/unauthorized messages; the client strips the status tag and the "Client communicator POST failed" wrapper, shows friendly messages for unreachable-server and non-JSON errors, and no longer logs request bodies (passwords, tokens); presenters show "Failed to X: message" instead of "because of exception: Error: ...", with the two presenter tests updated to match.
+- Review: Looks ok. I wasn't really sure what the TA was asking for on this, but this reveals less detail in the errors.
