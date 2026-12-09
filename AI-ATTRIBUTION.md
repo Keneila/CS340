@@ -441,3 +441,9 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Remove the duplicated try/catch wrappers that re-threw S3 and SQS errors with an "[internal-server-error]" API Gateway tag; errors now propagate to the Lambda error handler, which logs them and sends a generic message, so the storage layer no longer knows about API Gateway.
 - Review: Its fine.
+
+## 2026-12-08: tweeter-server/template.yaml
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Speed up the UpdateFeeds pipeline after the performance test finished slightly late (about 80 feed writes per second instead of 100): raise the UpdateFeeds SQS trigger BatchSize from 1 to 10, its Timeout from 5 to 20 seconds, its MemorySize from 128 to 512 MB, and the Update Feed Queue's VisibilityTimeout from 10 to 30 seconds. The 1-second-per-message pacing is unchanged.
+- Review: I'm hoping this works. It looks reasonable.

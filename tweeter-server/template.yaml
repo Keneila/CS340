@@ -398,9 +398,9 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: UpdateFeedQueue
-      # Slightly longer than the UpdateFeeds Lambda's 5-second timeout, as
-      # the M4B tips recommend.
-      VisibilityTimeout: 10
+      # Longer than the UpdateFeeds Lambda's 20-second timeout, as the M4B
+      # tips recommend, so a batch isn't redelivered while still being handled.
+      VisibilityTimeout: 30
   ##### <<< END NEW: updateFeedQueue <<<
 
   #
@@ -687,9 +687,12 @@ Resources:
       FunctionName: updateFeedsLambda
       Handler: lambda/status/UpdateFeedsLambda.handler
       Policies: *commonPolicies
-      # 5 seconds, as the M4B tips suggest (3 wasn't always enough). Must
-      # stay below the Update Feed Queue's 10-second visibility timeout.
-      Timeout: 5
+      # Room for a batch of up to 10 messages at about 1 second each. Must
+      # stay below the Update Feed Queue's 30-second visibility timeout.
+      Timeout: 20
+      # More memory also means more CPU, so each SDK call is a little faster.
+      # Billed only while running; well within the free tier.
+      MemorySize: 512
       # Only one instance at a time, and each message takes at least 1
       # second, so feed writes stay within the feed table's 100 WCU.
       ReservedConcurrentExecutions: 1
@@ -698,9 +701,11 @@ Resources:
           Type: SQS
           Properties:
             Queue: !GetAtt updateFeedQueue.Arn
-            # One message per invocation, so the 1-second pacing per message
-            # always fits in the 5-second timeout.
-            BatchSize: 1
+            # Up to 10 messages per invocation. With BatchSize 1, the gaps
+            # between 100 separate invocations (and throttled retries under
+            # reserved concurrency 1) slowed a 10K-follower post to about 80
+            # writes per second. Pacing is still 1 second per message.
+            BatchSize: 10
             Enabled: true
   ##### <<< END NEW: updateFeedsLambda function <<<
 
