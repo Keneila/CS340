@@ -447,3 +447,15 @@
 - Tool: Claude Code (Claude Opus 5.5)
 - Task: Speed up the UpdateFeeds pipeline after the performance test finished slightly late (about 80 feed writes per second instead of 100): raise the UpdateFeeds SQS trigger BatchSize from 1 to 10, its Timeout from 5 to 20 seconds, its MemorySize from 128 to 512 MB, and the Update Feed Queue's VisibilityTimeout from 10 to 30 seconds. The 1-second-per-message pacing is unchanged.
 - Review: I'm hoping this works. It looks reasonable.
+
+## 2026-12-08: tweeter-server/src/lambda/status/UpdateFeedsLambda.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: Lower the UpdateFeeds pacing from 1000 ms to 900 ms per message, because the performance test still finished about 500 feed items (about 5 seconds) short; the gaps between invocations kept the real write rate below the feed table's 100 WCU. The table's capacity still caps the actual rate.
+- Review: This did help. And it looks fine.
+
+## 2026-12-08: tweeter-server/src/lambda/status/UpdateFeedsLambda.ts, tweeter-server/src/model/dao/dynamodb/DynamoFeedDAO.ts
+
+- Tool: Claude Code (Claude Opus 5.5)
+- Task: The performance test was still 100 feed items (about 1 second) short, so lower the UpdateFeeds pacing from 900 ms to 850 ms per message, and make the feed DAO's batch writes treat a fully throttled request (ProvisionedThroughputExceededException or ThrottlingException) as all items unprocessed and retry it with backoff, instead of failing the whole SQS batch and waiting for a redelivery.
+- Review: TSmall change that hopefully makes the time consistently under 2 minutes.
